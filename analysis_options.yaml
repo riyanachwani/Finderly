@@ -8,6 +8,10 @@
 # The following line activates a set of recommended lints for Flutter apps,
 # packages, and plugins designed to encourage good coding practices.
 analyzer:
+  errors:
+    # Keep package:flutter/material.dart so the app builds on current
+    # stable and older Flutter SDKs alike.
+    deprecated_member_use: ignore
   exclude:
     - build/**
     - android/**

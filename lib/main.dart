@@ -11,6 +11,7 @@ import 'package:finderly/services/places_repository.dart';
 import 'package:finderly/state/auth_controller.dart';
 import 'package:finderly/state/explore_controller.dart';
 import 'package:finderly/state/favorites_controller.dart';
+import 'package:finderly/state/location_history.dart';
 import 'package:finderly/state/settings_controller.dart';
 import 'package:finderly/utils/routes.dart';
 import 'package:finderly/widgets/themes.dart';
@@ -34,7 +35,8 @@ Future<void> main() async {
 
   final settings = SettingsController();
   final favorites = FavoritesController();
-  await Future.wait([settings.load(), favorites.load()]);
+  final locations = LocationHistory();
+  await Future.wait([settings.load(), favorites.load(), locations.load()]);
 
   final auth = AuthController(authService);
   if (authService != null) {
@@ -48,6 +50,7 @@ Future<void> main() async {
     location: GeolocatorLocationService(),
     repository: PlacesRepository(),
     geocoding: GeocodingService(),
+    locationHistory: locations,
   ));
 }
 
@@ -60,6 +63,7 @@ class MyApp extends StatelessWidget {
     required this.location,
     required this.repository,
     required this.geocoding,
+    this.locationHistory,
     this.home,
   });
 
@@ -69,6 +73,9 @@ class MyApp extends StatelessWidget {
   final LocationService location;
   final PlacesRepository repository;
   final GeocodingService geocoding;
+
+  /// Recently picked areas; a fresh, empty history when not given.
+  final LocationHistory? locationHistory;
 
   /// Overrides the first screen, for tests and screenshots.
   final Widget? home;
@@ -86,6 +93,8 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: auth),
         Provider<LocationService>.value(value: location),
         Provider<GeocodingService>.value(value: geocoding),
+        ChangeNotifierProvider(
+            create: (_) => locationHistory ?? LocationHistory()),
         ChangeNotifierProvider(
           create: (_) => ExploreController(
             repository: repository,

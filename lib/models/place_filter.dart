@@ -16,6 +16,7 @@ class PlaceFilter {
     this.maxDistanceMeters,
     this.onlyWithPhone = false,
     this.onlyWithHours = false,
+    this.onlyOpenNow = false,
   });
 
   /// Text matched against the name, cuisine, sport and address.
@@ -27,11 +28,15 @@ class PlaceFilter {
   final bool onlyWithPhone;
   final bool onlyWithHours;
 
+  /// Hide places that are closed now or whose hours aren't known.
+  final bool onlyOpenNow;
+
   /// How many filters other than the text search are switched on.
   int get activeCount =>
       (maxDistanceMeters != null ? 1 : 0) +
       (onlyWithPhone ? 1 : 0) +
       (onlyWithHours ? 1 : 0) +
+      (onlyOpenNow ? 1 : 0) +
       (sort != PlaceSort.distance ? 1 : 0);
 
   PlaceFilter copyWith({
@@ -41,6 +46,7 @@ class PlaceFilter {
     bool clearMaxDistance = false,
     bool? onlyWithPhone,
     bool? onlyWithHours,
+    bool? onlyOpenNow,
   }) =>
       PlaceFilter(
         query: query ?? this.query,
@@ -49,12 +55,16 @@ class PlaceFilter {
             clearMaxDistance ? null : maxDistanceMeters ?? this.maxDistanceMeters,
         onlyWithPhone: onlyWithPhone ?? this.onlyWithPhone,
         onlyWithHours: onlyWithHours ?? this.onlyWithHours,
+        onlyOpenNow: onlyOpenNow ?? this.onlyOpenNow,
       );
 
   /// Clears every filter but keeps the text search, for "Clear filters".
   PlaceFilter reset() => PlaceFilter(query: query);
 
-  List<Place> apply(Iterable<Place> places) {
+  /// Filters and sorts [places]. [now] is the time "open now" is checked
+  /// against, for tests.
+  List<Place> apply(Iterable<Place> places, {DateTime? now}) {
+    final time = now ?? DateTime.now();
     final terms = query
         .toLowerCase()
         .split(RegExp(r'\s+'))
@@ -63,6 +73,7 @@ class PlaceFilter {
     final result = places.where((p) {
       if (onlyWithPhone && p.phone == null) return false;
       if (onlyWithHours && p.openingHours == null) return false;
+      if (onlyOpenNow && p.openStatus(time)?.isOpen != true) return false;
       final max = maxDistanceMeters;
       if (max != null && (p.distanceMeters ?? double.infinity) > max) {
         return false;

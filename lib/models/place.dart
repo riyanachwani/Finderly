@@ -1,5 +1,6 @@
 import 'package:finderly/models/place_category.dart';
 import 'package:finderly/utils/geo.dart';
+import 'package:finderly/utils/opening_hours.dart';
 
 /// A place found near the user.
 class Place {
@@ -41,6 +42,11 @@ class Place {
     final extra = cuisine ?? sport;
     return extra == null ? category.singular : '${category.singular} · $extra';
   }
+
+  /// Whether it is open at [time] (now by default), or null when its
+  /// opening hours are missing or can't be read.
+  OpenStatus? openStatus([DateTime? time]) =>
+      OpeningHours.tryParse(openingHours)?.statusAt(time ?? DateTime.now());
 
   Place withDistanceFrom(GeoPoint origin) =>
       copyWith(distanceMeters: Geo.distanceMeters(origin, location));

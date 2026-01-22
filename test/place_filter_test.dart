@@ -44,6 +44,14 @@ void main() {
     expect(const PlaceFilter(onlyWithHours: true).apply(places).single.id, '3');
   });
 
+  test('shows only places open at the given time', () {
+    const f = PlaceFilter(onlyOpenNow: true);
+    // Monday noon: Biryani House is open, the others have no hours.
+    expect(f.apply(places, now: DateTime(2026, 12, 14, 12)).single.id, '3');
+    expect(f.apply(places, now: DateTime(2026, 12, 14, 9)), isEmpty);
+    expect(f.activeCount, 1);
+  });
+
   test('counts active filters and resets them but keeps the query', () {
     const f = PlaceFilter(
       query: 'cafe',

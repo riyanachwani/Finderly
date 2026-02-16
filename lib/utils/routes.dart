@@ -1,7 +1,9 @@
 class MyRoutes {
-  static String landingPage = '/landing';
-  static String signupPage = '/signup';
-  static String loginPage = '/login';
-  static String forgotpasswordPage = '/forgotpassword';
-  static String dashboardPage = '/dashboard';
+  MyRoutes._();
+
+  static const String landingPage = '/landing';
+  static const String signupPage = '/signup';
+  static const String loginPage = '/login';
+  static const String forgotpasswordPage = '/forgotpassword';
+  static const String dashboardPage = '/dashboard';
 }

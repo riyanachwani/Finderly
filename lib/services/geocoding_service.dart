@@ -45,6 +45,59 @@ class GeocodingService {
     return parse(jsonDecode(utf8.decode(response.bodyBytes)));
   }
 
+  /// Names the area around [point], e.g. "Vijay Nagar" with "Indore,
+  /// Madhya Pradesh", for a spot picked on the map. Returns null when the
+  /// service has no name for it.
+  Future<LocationSuggestion?> reverse(GeoPoint point) async {
+    final uri = _endpoint.replace(
+      path: _endpoint.path.replaceFirst(RegExp(r'search$'), 'reverse'),
+      queryParameters: {
+        'lat': '${point.latitude}',
+        'lon': '${point.longitude}',
+        'format': 'jsonv2',
+        'zoom': '16',
+        'addressdetails': '1',
+      },
+    );
+    final response = await _client.get(uri, headers: const {
+      'User-Agent': 'Finderly/1.0 (Flutter app)',
+      'Accept-Language': 'en',
+    }).timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) {
+      throw http.ClientException('HTTP ${response.statusCode}', uri);
+    }
+    return parseReverse(jsonDecode(utf8.decode(response.bodyBytes)), point);
+  }
+
+  /// Builds a short label from a reverse lookup's address parts, preferring
+  /// the neighbourhood, then the city and state for context.
+  static LocationSuggestion? parseReverse(Object? decoded, GeoPoint point) {
+    if (decoded is! Map) return null;
+    final address = decoded['address'];
+    String? pick(List<String> keys) {
+      if (address is! Map) return null;
+      for (final k in keys) {
+        final v = address[k];
+        if (v is String && v.trim().isNotEmpty) return v.trim();
+      }
+      return null;
+    }
+
+    final area = pick(['neighbourhood', 'suburb', 'quarter', 'road',
+        'village', 'town', 'city_district']);
+    final city = pick(['city', 'town', 'village', 'county', 'state_district']);
+    final state = pick(['state']);
+    final name = area ?? city ?? (decoded['name'] as String?);
+    if (name == null || name.isEmpty) {
+      final display = decoded['display_name'];
+      if (display is! String || display.isEmpty) return null;
+      return LocationSuggestion(label: display, point: point);
+    }
+    final context = [city, state].whereType<String>().where((p) => p != name);
+    return LocationSuggestion(
+        label: [name, ...context].join(', '), point: point);
+  }
+
   static List<LocationSuggestion> parse(Object? decoded) {
     if (decoded is! List) return const [];
     final results = <LocationSuggestion>[];

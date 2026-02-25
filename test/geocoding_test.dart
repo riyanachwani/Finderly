@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:finderly/services/geocoding_service.dart';
+import 'package:finderly/utils/geo.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -54,5 +55,39 @@ void main() {
     final service =
         GeocodingService(client: MockClient((_) async => http.Response('', 500)));
     expect(service.search('Indore'), throwsA(isA<http.ClientException>()));
+  });
+
+  test('reverse lookup names the neighbourhood with its city', () async {
+    Uri? asked;
+    final service = GeocodingService(
+      client: MockClient((req) async {
+        asked = req.url;
+        return http.Response(
+            jsonEncode({
+              'display_name': 'Scheme 54, Vijay Nagar, Indore, India',
+              'address': {
+                'neighbourhood': 'Scheme 54',
+                'city': 'Indore',
+                'state': 'Madhya Pradesh',
+              },
+            }),
+            200);
+      }),
+    );
+    final r = await service.reverse(const GeoPoint(22.75, 75.89));
+    expect(asked!.path, '/reverse');
+    expect(asked!.queryParameters['lat'], '22.75');
+    expect(r!.label, 'Scheme 54, Indore, Madhya Pradesh');
+    expect(r.shortLabel, 'Scheme 54');
+  });
+
+  test('reverse lookup falls back sensibly', () {
+    const p = GeoPoint(1, 2);
+    expect(GeocodingService.parseReverse({'address': {'city': 'Goa'}}, p)!.label,
+        'Goa');
+    expect(GeocodingService.parseReverse({'display_name': 'Somewhere'}, p)!.label,
+        'Somewhere');
+    expect(GeocodingService.parseReverse({'error': 'Unable to geocode'}, p), isNull);
+    expect(GeocodingService.parseReverse('nope', p), isNull);
   });
 }

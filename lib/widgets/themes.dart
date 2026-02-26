@@ -57,8 +57,12 @@ class MyThemes {
       scaffoldBackgroundColor: scheme.surface,
     );
     final text = base.textTheme;
-    TextStyle? heading(TextStyle? s) =>
-        s?.copyWith(fontFamily: headingFont, fontWeight: FontWeight.w700);
+    TextStyle? heading(TextStyle? s) => s?.copyWith(
+        fontFamily: headingFont,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.4,
+        height: 1.15);
+    TextStyle? body(TextStyle? s) => s?.copyWith(letterSpacing: 0.05);
 
     final isDark = scheme.brightness == Brightness.dark;
     final cardColor = isDark ? AppColors.nightRaised : Colors.white;
@@ -71,6 +75,11 @@ class MyThemes {
         headlineSmall: heading(text.headlineSmall),
         titleLarge: heading(text.titleLarge),
         titleMedium: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+        bodyLarge: body(text.bodyLarge),
+        bodyMedium: body(text.bodyMedium),
+        bodySmall: body(text.bodySmall),
+        labelLarge: body(text.labelLarge),
+        labelMedium: body(text.labelMedium),
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: scheme.surface,

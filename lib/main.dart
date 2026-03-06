@@ -4,6 +4,7 @@ import 'package:finderly/auth/signup.dart';
 import 'package:finderly/dashboard/dashboard.dart';
 import 'package:finderly/landing.dart';
 import 'package:finderly/services/auth_service.dart';
+import 'package:finderly/services/favorites_sync.dart';
 import 'package:finderly/services/geocoding_service.dart';
 import 'package:finderly/services/location_service.dart';
 import 'package:finderly/services/places_repository.dart';
@@ -35,10 +36,15 @@ Future<void> main() async {
   final favorites = FavoritesController();
   await Future.wait([settings.load(), favorites.load()]);
 
+  final auth = AuthController(authService);
+  if (authService != null) {
+    FavoritesSync(auth: auth, favorites: favorites);
+  }
+
   runApp(MyApp(
     settings: settings,
     favorites: favorites,
-    auth: AuthController(authService),
+    auth: auth,
     location: GeolocatorLocationService(),
     repository: PlacesRepository(),
     geocoding: GeocodingService(),

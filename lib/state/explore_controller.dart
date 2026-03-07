@@ -33,6 +33,11 @@ class ExploreController extends ChangeNotifier {
   String _centerLabel = 'Your location';
   String get centerLabel => _centerLabel;
 
+  String? _centerDetail;
+
+  /// Wider context for a picked area, e.g. "Indore, Madhya Pradesh".
+  String? get centerDetail => _centerDetail;
+
   bool _usingDeviceLocation = true;
   bool get usingDeviceLocation => _usingDeviceLocation;
 
@@ -80,6 +85,7 @@ class ExploreController extends ChangeNotifier {
       if (id != _requestId) return;
       _center = point;
       _centerLabel = 'Your location';
+      _centerDetail = null;
       _usingDeviceLocation = true;
     } on LocationException catch (e) {
       if (id != _requestId) return;
@@ -92,10 +98,12 @@ class ExploreController extends ChangeNotifier {
   }
 
   /// Searches around a point the user picked by name.
-  Future<void> useManualLocation(GeoPoint point, String label) async {
+  Future<void> useManualLocation(GeoPoint point, String label,
+      {String? detail}) async {
     final id = ++_requestId;
     _center = point;
     _centerLabel = label;
+    _centerDetail = detail;
     _usingDeviceLocation = false;
     _locationError = null;
     await _search(id);

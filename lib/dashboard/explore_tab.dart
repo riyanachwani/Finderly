@@ -1,6 +1,6 @@
 import 'package:finderly/dashboard/category_bar.dart';
 import 'package:finderly/dashboard/filter_sheet.dart';
-import 'package:finderly/dashboard/location_sheet.dart';
+import 'package:finderly/location/location_picker.dart';
 import 'package:finderly/place/place_details.dart';
 import 'package:finderly/services/location_service.dart';
 import 'package:finderly/state/auth_controller.dart';
@@ -60,7 +60,7 @@ class _ExploreTabState extends State<ExploreTab> {
                 const SizedBox(height: 2),
                 InkWell(
                   borderRadius: BorderRadius.circular(12),
-                  onTap: () => showLocationSheet(context),
+                  onTap: () => LocationPicker.open(context),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Row(
@@ -237,7 +237,7 @@ class _ErrorView extends StatelessWidget {
             ? () => context.read<LocationService>().openSettings()
             : explore.useMyLocation,
         secondaryLabel: 'Pick an area instead',
-        onSecondary: () => showLocationSheet(context),
+        onSecondary: () => LocationPicker.open(context),
       );
     }
     return MessageView(

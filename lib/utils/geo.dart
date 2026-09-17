@@ -48,11 +48,12 @@ class Geo {
     return 2 * _earthRadiusMeters * math.asin(math.min(1, math.sqrt(h)));
   }
 
-  /// Short, human distance: "350 m", "1.2 km", "14 km".
+  /// Short, human distance: "350 m", "1.2 km", "14 km". Anything closer
+  /// than 10 m reads "10 m".
   static String formatDistance(double meters) {
-    if (meters < 0) meters = 0;
     if (meters < 1000) {
-      final rounded = (meters / 10).round() * 10;
+      // Never show "0 m": GPS is not that precise.
+      final rounded = math.max(10, (meters / 10).round() * 10);
       return '$rounded m';
     }
     final km = meters / 1000;

@@ -1,6 +1,8 @@
 import 'package:finderly/models/place.dart';
 import 'package:finderly/models/place_category.dart';
 import 'package:finderly/utils/geo.dart';
+import 'package:finderly/widgets/brand.dart';
+import 'package:finderly/widgets/open_status_pill.dart';
 import 'package:flutter/material.dart';
 
 /// Rounded square with a category's icon in its pin colour.
@@ -24,7 +26,8 @@ class CategoryBadge extends StatelessWidget {
   }
 }
 
-/// A place in a list: badge, name, what it is, distance and a save button.
+/// A place in a list: a solid category block, the name, what it is, how far
+/// it is and whether it's open, and a save button.
 class PlaceTile extends StatelessWidget {
   const PlaceTile({
     super.key,
@@ -32,6 +35,7 @@ class PlaceTile extends StatelessWidget {
     required this.isFavorite,
     required this.onTap,
     required this.onToggleFavorite,
+    this.now,
   });
 
   final Place place;
@@ -39,20 +43,38 @@ class PlaceTile extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onToggleFavorite;
 
+  /// Time for the open status; now when not given.
+  final DateTime? now;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
     final distance = place.distanceMeters;
-    return Card(
+    final color = place.category.color;
+    return Material(
+      color: theme.cardTheme.color,
+      borderRadius: BorderRadius.circular(22),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 14, 6, 14),
+          padding: const EdgeInsets.fromLTRB(10, 10, 4, 10),
           child: Row(
             children: [
-              CategoryBadge(category: place.category),
+              Container(
+                width: 64,
+                height: 72,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [color, Color.lerp(color, Colors.black, 0.25)!],
+                  ),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Icon(place.category.icon, color: Colors.white, size: 30),
+              ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -64,31 +86,28 @@ class PlaceTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleMedium,
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: 2),
                     Text(
                       place.subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(color: muted),
                     ),
-                    if (distance != null) ...[
-                      const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          Icon(Icons.near_me_rounded,
-                              size: 14, color: theme.colorScheme.primary),
-                          const SizedBox(width: 4),
-                          Text(
-                            '${Geo.formatDistance(distance)} · '
-                            '${Geo.walkingTime(distance)}',
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: theme.colorScheme.primary,
-                              fontWeight: FontWeight.w700,
-                            ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        if (distance != null)
+                          InfoPill(
+                            icon: Icons.directions_walk_rounded,
+                            label: '${Geo.formatDistance(distance)} · '
+                                '${Geo.walkingTime(distance).replaceAll(' walk', '')}',
+                            color: theme.colorScheme.primary,
                           ),
-                        ],
-                      ),
-                    ],
+                        OpenStatusPill(place: place, now: now),
+                      ],
+                    ),
                   ],
                 ),
               ),

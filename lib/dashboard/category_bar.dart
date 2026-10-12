@@ -29,6 +29,7 @@ class CategoryBar extends StatelessWidget {
                 color: selected ? theme.colorScheme.onPrimary : color),
             label: Text(label),
             labelStyle: TextStyle(
+              fontFamily: 'WorkSans',
               fontWeight: FontWeight.w700,
               color: selected ? theme.colorScheme.onPrimary : null,
             ),

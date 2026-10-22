@@ -82,6 +82,14 @@ class _FilterSheetState extends State<_FilterSheet> {
             heading('Show only'),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
+              title: const Text('Open right now'),
+              subtitle: const Text('Uses the hours listed on the map'),
+              value: _filter.onlyOpenNow,
+              onChanged: (on) =>
+                  setState(() => _filter = _filter.copyWith(onlyOpenNow: on)),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
               title: const Text('Within walking distance (1 km)'),
               value: _filter.maxDistanceMeters != null,
               onChanged: (on) => setState(() => _filter = on

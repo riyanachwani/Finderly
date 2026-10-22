@@ -28,4 +28,13 @@ void main() {
   test('the centre itself sits in the middle', () {
     expect(radarOffset(center, center, 1000).distance, 0);
   });
+
+  test('radar zooms to just past the farthest place', () {
+    expect(radarScaleMeters([120, 430], 1500), 500);
+    expect(radarScaleMeters([120, 650], 1500), 750);
+    expect(radarScaleMeters([1400], 1500), 1500);
+    expect(radarScaleMeters([80], 1500), 250);
+    expect(radarScaleMeters(<double>[], 3000), 3000);
+    expect(radarScaleMeters([900], 500), 500);
+  });
 }

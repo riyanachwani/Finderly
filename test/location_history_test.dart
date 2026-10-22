@@ -29,8 +29,8 @@ void main() {
 
   test('survives a restart and can be cleared', () async {
     final first = LocationHistory();
-    await first.add(PickedLocation(
-        label: 'Bhopal', detail: 'Madhya Pradesh', point: const GeoPoint(23.26, 77.41)));
+    await first.add(const PickedLocation(
+        label: 'Bhopal', detail: 'Madhya Pradesh', point: GeoPoint(23.26, 77.41)));
     final second = LocationHistory();
     await second.load();
     expect(second.recent.single.detail, 'Madhya Pradesh');

@@ -20,6 +20,22 @@ Offset radarOffset(GeoPoint center, GeoPoint point, int radiusMeters) {
   return offset;
 }
 
+/// Steps the radar can zoom to, in metres.
+const radarSteps = [250, 500, 750, 1000, 1500, 2000, 3000, 5000];
+
+/// How many metres the radar's outer ring stands for: just past the
+/// farthest place shown, on a round step, so pins spread out instead of
+/// bunching in the middle. Never more than the search radius.
+int radarScaleMeters(Iterable<double> distances, int radiusMeters) {
+  if (distances.isEmpty) return radiusMeters;
+  final farthest = distances.reduce(math.max) * 1.1;
+  for (final step in radarSteps) {
+    if (step >= radiusMeters) break;
+    if (farthest <= step) return step;
+  }
+  return radiusMeters;
+}
+
 /// A radar view of the search: you in the middle, rings at a third, two
 /// thirds and the full radius, and each nearby place as a pin in its real
 /// direction and at its real distance. Works without map tiles, so it shows
@@ -63,6 +79,10 @@ class _NearbyRadarState extends State<NearbyRadar>
   @override
   Widget build(BuildContext context) {
     final shown = widget.places.take(widget.maxPins).toList().reversed;
+    final scale = radarScaleMeters(
+      [for (final p in shown) Geo.distanceMeters(widget.center, p.location)],
+      widget.radiusMeters,
+    );
     return LayoutBuilder(builder: (context, box) {
       final size = Size(box.maxWidth, box.maxHeight);
       final c = size.center(Offset.zero);
@@ -76,7 +96,7 @@ class _NearbyRadarState extends State<NearbyRadar>
               builder: (context, _) => CustomPaint(
                 painter: _RingsPainter(
                   radius: r,
-                  radiusMeters: widget.radiusMeters,
+                  radiusMeters: scale,
                   sweep: widget.scanning ? _pulse.value : null,
                 ),
               ),
@@ -107,7 +127,12 @@ class _NearbyRadarState extends State<NearbyRadar>
             ),
           ),
           for (final p in shown)
-            _pin(p, c + radarOffset(widget.center, p.location, widget.radiusMeters) * r),
+            _pin(
+                p,
+                c +
+                    radarOffset(
+                            widget.center, p.location, scale) *
+                        r),
         ],
       );
     });
@@ -125,7 +150,9 @@ class _NearbyRadarState extends State<NearbyRadar>
         child: GestureDetector(
           onTap: () => widget.onOpen(place),
           child: FinderlyPin(
-              icon: place.category.icon, color: place.category.color, size: size),
+              icon: place.category.icon,
+              color: place.category.color,
+              size: size),
         ),
       ),
     );
@@ -152,6 +179,7 @@ class _RingsPainter extends CustomPainter {
         text: TextSpan(
           text: Geo.formatDistance(radiusMeters * i / 3),
           style: TextStyle(
+            fontFamily: 'WorkSans',
             color: AppColors.lilac.withValues(alpha: 0.8),
             fontSize: 10,
             fontWeight: FontWeight.w700,
@@ -159,9 +187,9 @@ class _RingsPainter extends CustomPainter {
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      final pos = c +
-          Offset(math.cos(math.pi / 4), math.sin(math.pi / 4)) * (radius * i / 3);
-      label.paint(canvas, pos + const Offset(4, 0));
+      // Just inside the bottom of each ring.
+      final pos = c + Offset(0, radius * i / 3);
+      label.paint(canvas, pos + Offset(-label.width / 2, -label.height - 1));
     }
     // Compass ticks.
     final tick = Paint()
@@ -175,7 +203,10 @@ class _RingsPainter extends CustomPainter {
       text: const TextSpan(
         text: 'N',
         style: TextStyle(
-            color: AppColors.marigold, fontSize: 11, fontWeight: FontWeight.w700),
+            fontFamily: 'Outfit',
+            color: AppColors.marigold,
+            fontSize: 11,
+            fontWeight: FontWeight.w700),
       ),
       textDirection: TextDirection.ltr,
     )..layout();

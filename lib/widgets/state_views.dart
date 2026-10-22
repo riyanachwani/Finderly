@@ -20,6 +20,7 @@ class LoadingList extends StatelessWidget {
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       physics: const NeverScrollableScrollPhysics(),
+      shrinkWrap: true,
       itemCount: count,
       separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (_, __) => Card(

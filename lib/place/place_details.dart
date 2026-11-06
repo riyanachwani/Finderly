@@ -2,6 +2,7 @@ import 'package:finderly/dashboard/closest_carousel.dart';
 import 'package:finderly/models/place.dart';
 import 'package:finderly/state/explore_controller.dart';
 import 'package:finderly/state/favorites_controller.dart';
+import 'package:finderly/state/recently_viewed.dart';
 import 'package:finderly/theme/app_colors.dart';
 import 'package:finderly/utils/geo.dart';
 import 'package:finderly/utils/links.dart';
@@ -201,10 +202,13 @@ class PlaceDetails extends StatelessWidget {
               child: ClosestCarousel(
                 places: similar,
                 now: now,
-                onOpen: (p) => Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(builder: (_) => PlaceDetails(place: p)),
-                ),
+                onOpen: (p) {
+                  context.read<RecentlyViewed>().add(p);
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (_) => PlaceDetails(place: p)),
+                  );
+                },
               ),
             ),
           ],

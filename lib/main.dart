@@ -12,6 +12,7 @@ import 'package:finderly/state/auth_controller.dart';
 import 'package:finderly/state/explore_controller.dart';
 import 'package:finderly/state/favorites_controller.dart';
 import 'package:finderly/state/location_history.dart';
+import 'package:finderly/state/recently_viewed.dart';
 import 'package:finderly/state/settings_controller.dart';
 import 'package:finderly/utils/routes.dart';
 import 'package:finderly/widgets/themes.dart';
@@ -36,7 +37,13 @@ Future<void> main() async {
   final settings = SettingsController();
   final favorites = FavoritesController();
   final locations = LocationHistory();
-  await Future.wait([settings.load(), favorites.load(), locations.load()]);
+  final recent = RecentlyViewed();
+  await Future.wait([
+    settings.load(),
+    favorites.load(),
+    locations.load(),
+    recent.load(),
+  ]);
 
   final auth = AuthController(authService);
   if (authService != null) {
@@ -51,6 +58,7 @@ Future<void> main() async {
     repository: PlacesRepository(),
     geocoding: GeocodingService(),
     locationHistory: locations,
+    recentlyViewed: recent,
   ));
 }
 
@@ -64,6 +72,7 @@ class MyApp extends StatelessWidget {
     required this.repository,
     required this.geocoding,
     this.locationHistory,
+    this.recentlyViewed,
     this.home,
   });
 
@@ -76,6 +85,9 @@ class MyApp extends StatelessWidget {
 
   /// Recently picked areas; a fresh, empty history when not given.
   final LocationHistory? locationHistory;
+
+  /// Places opened lately; empty when not given.
+  final RecentlyViewed? recentlyViewed;
 
   /// Overrides the first screen, for tests and screenshots.
   final Widget? home;
@@ -95,6 +107,8 @@ class MyApp extends StatelessWidget {
         Provider<GeocodingService>.value(value: geocoding),
         ChangeNotifierProvider(
             create: (_) => locationHistory ?? LocationHistory()),
+        ChangeNotifierProvider(
+            create: (_) => recentlyViewed ?? RecentlyViewed()),
         ChangeNotifierProvider(
           create: (_) => ExploreController(
             repository: repository,

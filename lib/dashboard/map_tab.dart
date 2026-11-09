@@ -4,6 +4,7 @@ import 'package:finderly/place/place_details.dart';
 import 'package:finderly/state/explore_controller.dart';
 import 'package:finderly/theme/app_colors.dart';
 import 'package:finderly/utils/geo.dart';
+import 'package:finderly/widgets/brand.dart';
 import 'package:finderly/widgets/place_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -11,6 +12,9 @@ import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
 /// The same results as Explore, as pins on an OpenStreetMap map.
+/// Space kept at the bottom for the floating dock.
+const _dockClearance = 104.0;
+
 class MapTab extends StatefulWidget {
   const MapTab({super.key});
 
@@ -36,8 +40,8 @@ class _MapTabState extends State<MapTab> {
       final first = _lastCenter == null;
       _lastCenter = center;
       if (!first) {
-        WidgetsBinding.instance.addPostFrameCallback(
-            (_) => _map.move(_ll(center), 15));
+        WidgetsBinding.instance
+            .addPostFrameCallback((_) => _map.move(_ll(center), 15));
       }
     }
     if (_selected != null && !results.contains(_selected)) _selected = null;
@@ -71,8 +75,8 @@ class _MapTabState extends State<MapTab> {
               for (final p in results)
                 Marker(
                   point: _ll(p.location),
-                  width: p == _selected ? 52 : 40,
-                  height: p == _selected ? 52 : 40,
+                  width: p == _selected ? 48 : 34,
+                  height: (p == _selected ? 48 : 34) * 1.3,
                   alignment: Alignment.topCenter,
                   child: GestureDetector(
                     onTap: () => setState(() => _selected = p),
@@ -96,9 +100,15 @@ class _MapTabState extends State<MapTab> {
                   ),
                 ),
             ]),
-            const RichAttributionWidget(
-              alignment: AttributionAlignment.bottomLeft,
-              attributions: [TextSourceAttribution('OpenStreetMap contributors')],
+            // Kept clear of the floating dock.
+            const Padding(
+              padding: EdgeInsets.only(bottom: _dockClearance),
+              child: RichAttributionWidget(
+                alignment: AttributionAlignment.bottomLeft,
+                attributions: [
+                  TextSourceAttribution('OpenStreetMap contributors')
+                ],
+              ),
             ),
           ],
         ),
@@ -120,7 +130,7 @@ class _MapTabState extends State<MapTab> {
         ),
         Positioned(
           right: 16,
-          bottom: _selected == null ? 20 : 150,
+          bottom: _dockClearance + (_selected == null ? 4 : 120),
           child: FloatingActionButton.small(
             heroTag: 'recenter',
             tooltip: 'Back to search centre',
@@ -134,7 +144,7 @@ class _MapTabState extends State<MapTab> {
           Positioned(
             left: 16,
             right: 16,
-            bottom: 16,
+            bottom: _dockClearance,
             child: Material(
               elevation: 6,
               borderRadius: BorderRadius.circular(20),
@@ -172,20 +182,10 @@ class _Pin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = place.category.color;
-    return Stack(
-      alignment: Alignment.topCenter,
-      children: [
-        Icon(Icons.location_on_rounded,
-            size: selected ? 52 : 40,
-            color: selected ? AppColors.ultraviolet : color,
-            shadows: const [Shadow(blurRadius: 6, color: Colors.black26)]),
-        Padding(
-          padding: EdgeInsets.only(top: selected ? 10 : 8),
-          child: Icon(place.category.icon,
-              size: selected ? 18 : 14, color: Colors.white),
-        ),
-      ],
+    return FinderlyPin(
+      icon: place.category.icon,
+      color: selected ? AppColors.ultraviolet : place.category.color,
+      size: selected ? 48 : 34,
     );
   }
 }

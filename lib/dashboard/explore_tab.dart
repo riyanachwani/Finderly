@@ -287,11 +287,14 @@ class _Hero extends StatelessWidget {
                 ),
               ),
               SizedBox(
-                height: 276,
+                // Smaller while there's nothing to plot, so a location
+                // problem and its fix are easy to see.
+                height: center == null ? 150 : 276,
                 child: Padding(
                   padding: const EdgeInsets.only(top: 24, bottom: 4),
                   child: center == null
-                      ? CustomPaint(painter: RadarPainter(rings: 3))
+                      ? CustomPaint(
+                          painter: RadarPainter(rings: 3, sweep: busy))
                       : NearbyRadar(
                           center: center,
                           radiusMeters: explore.radiusMeters,
@@ -309,7 +312,11 @@ class _Hero extends StatelessWidget {
                       width: 8,
                       height: 8,
                       decoration: BoxDecoration(
-                        color: busy ? AppColors.marigold : AppColors.success,
+                        color: busy
+                            ? AppColors.marigold
+                            : ready
+                                ? AppColors.success
+                                : AppColors.danger,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -320,7 +327,9 @@ class _Hero extends StatelessWidget {
                             ? 'Scanning the area...'
                             : ready
                                 ? '$count places on the radar'
-                                : 'Radar paused',
+                                : center == null
+                                    ? 'Waiting for a location'
+                                    : 'Radar paused',
                         style: theme.textTheme.labelLarge?.copyWith(
                             color: Colors.white, fontWeight: FontWeight.w700),
                       ),

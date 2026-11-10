@@ -10,6 +10,7 @@ import 'dart:io';
 
 import 'package:finderly/dashboard/dashboard.dart';
 import 'package:finderly/landing.dart';
+import 'package:finderly/location/location_picker.dart';
 import 'package:finderly/main.dart';
 import 'package:finderly/models/place.dart';
 import 'package:finderly/models/place_category.dart';
@@ -22,7 +23,6 @@ import 'package:finderly/state/favorites_controller.dart';
 import 'package:finderly/state/settings_controller.dart';
 import 'package:finderly/utils/geo.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -30,6 +30,7 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const center = GeoPoint(22.7533, 75.8937);
+final shotTime = DateTime(2026, 12, 14, 19, 30);
 
 class _FixedLocation implements LocationService {
   _FixedLocation([this.error]);
@@ -187,18 +188,18 @@ void main() {
   });
 
   testWidgets('explore', (tester) async {
-    await shoot(tester, await app(home: const Dashboard()), '2_explore');
+    await shoot(tester, await app(home: Dashboard(now: shotTime)), '2_explore');
   });
 
   testWidgets('explore dark', (tester) async {
-    await shoot(tester, await app(home: const Dashboard(), theme: ThemeMode.dark),
+    await shoot(tester, await app(home: Dashboard(now: shotTime), theme: ThemeMode.dark),
         '3_explore_dark');
   });
 
   testWidgets('details', (tester) async {
     await shoot(
         tester,
-        await app(home: PlaceDetails(place: details, showMap: false), saved: [details]),
+        await app(home: PlaceDetails(place: details, showMap: false, now: shotTime), saved: [details]),
         '5_place_details');
   });
 
@@ -231,9 +232,22 @@ void main() {
   });
 
   testWidgets('filters', (tester) async {
-    await shoot(tester, await app(home: const Dashboard()), '9_filters',
+    await shoot(tester, await app(home: Dashboard(now: shotTime)), '9_filters',
         then: () async {
       await tester.tap(find.byTooltip('Filters'));
+      await tester.pump();
+    });
+  });
+
+  testWidgets('location picker', (tester) async {
+    await shoot(
+        tester, await app(home: const LocationPicker()), '10_location_picker');
+  });
+
+  testWidgets('surprise', (tester) async {
+    await shoot(tester, await app(home: Dashboard(now: shotTime)), '11_surprise',
+        then: () async {
+      await tester.tap(find.byTooltip('Surprise me'));
       await tester.pump();
     });
   });

@@ -1,6 +1,6 @@
 # Finderly
 
-Finderly is a Flutter app for finding good places near you: restaurants, cafes, turfs, fast food, bakeries, gyms, parks, pharmacies and ATMs. It shows them as a list and on a map, gives each place a details page with directions, and lets you save the ones you like.
+Finderly is a Flutter app for finding good places near you: restaurants, cafes, turfs, fast food, bakeries, gyms, parks, pharmacies and ATMs. It puts what's around you on a live radar, lists the closest picks, gives each place a details page with directions, and lets you save the ones you like.
 
 Places and map tiles come from OpenStreetMap, so the app needs no paid places or maps key. Accounts and cloud sync for saved places use Firebase.
 
@@ -10,20 +10,28 @@ Places and map tiles come from OpenStreetMap, so the app needs no paid places or
 | --- | --- | --- | --- |
 | ![Landing](docs/screenshots/1_landing.png) | ![Explore](docs/screenshots/2_explore.png) | ![Explore dark](docs/screenshots/3_explore_dark.png) | ![Details](docs/screenshots/5_place_details.png) |
 
-| Saved | Profile | Location off | Filters |
+| Your spots | Profile | Location off | Filters |
 | --- | --- | --- | --- |
 | ![Saved](docs/screenshots/6_saved.png) | ![Profile](docs/screenshots/7_profile.png) | ![Location off](docs/screenshots/8_location_off.png) | ![Filters](docs/screenshots/9_filters.png) |
+
+| Choose an area | Surprise me |
+| --- | --- |
+| ![Location picker](docs/screenshots/10_location_picker.png) | ![Surprise me](docs/screenshots/11_surprise.png) |
 
 Screenshots are rendered with sample data by `flutter test screenshots --update-goldens`. The Map tab needs live map tiles, so it is not part of that set.
 
 ## Features
 
-- **Nearby search:** uses your current location, or any area, landmark or city you type in.
+- **Nearby radar:** Explore opens on a radar with you in the middle and every nearby place as a pin in its real direction and distance. It zooms to fit what it finds and works without map tiles.
+- **Choosing where to look:** use your current location, search any area, landmark or city, drop a pin on the map (the spot is named for you), jump back to a recent area, or pick a popular city.
+- **Open now:** opening hours from OpenStreetMap are read to show "Open · till 11 PM" or "Closed · opens 8 AM tomorrow" on every place, with an Open now filter.
 - **Categories:** restaurants, cafes, turfs, fast food, bakeries, gyms, parks, pharmacies and ATMs, each with its own colour and icon.
-- **List and map:** results nearest first with distance and walking time, and the same results as coloured pins on a map with the search radius drawn around you.
-- **Search and filters:** search by name, cuisine, sport or address; choose a radius from 500 m to 5 km; sort by distance or name; show only places within walking distance, with a phone number, or with opening hours.
-- **Place details:** address, opening hours, cuisine or sports, phone and website, with one-tap directions in Google Maps, calling, sharing and a link to fix details on OpenStreetMap.
-- **Saved places:** save with a heart, remove with a swipe and undo. Saved places stay on the device, and sync to Firestore when you are signed in.
+- **Closest picks and the full list:** the nearest five as big cards, then everything nearby with walking time and open status.
+- **Quick filters:** one tap for Open now, Walkable (within 1 km) or Can call; the full filter sheet adds radius, sort and opening hours listed.
+- **Surprise me:** can't decide? Finderly picks a spot for you, preferring places that are open, and you can spin again.
+- **Map:** the same places as Finderly pins on an OpenStreetMap map, with the search radius drawn around you.
+- **Place details:** a hero in the category's colour, distance, walk time and open status at a glance, one-tap Go, Walk, Call, Website and Share, readable hours, and more places of the same kind nearby.
+- **Your spots:** saved places (save with a heart, remove with a swipe and undo) and recently viewed places. Saved places sync to Firestore when you are signed in.
 - **Accounts:** email sign-up, log-in and password reset with Firebase Auth, or explore as a guest.
 - **Clear states:** loading placeholders, nothing nearby, no matches, location off or blocked (with a shortcut to settings or picking an area), and network errors with retry.
 - **Light and dark themes** that follow the system or your choice in Profile.
@@ -40,6 +48,8 @@ Finderly uses its own "Ultraviolet & Marigold" look, picked up from the violet l
 | Paper background | `#FBF8F3` |
 | Ink text | `#1C1530` |
 | Night background | `#141020` |
+
+The layout is built around finding things nearby rather than a list of cards: a violet header with radar rings, round category buttons, marigold highlights for what matters (you, the active tab, the main action) and a floating dock for navigation.
 
 Headings use **Outfit** and body text uses **Work Sans**. Both are bundled under `assets/fonts` with their OFL licences, so the app looks the same offline. Each category has its own pin colour, for example tomato for restaurants, coffee brown for cafes and grass green for turfs.
 

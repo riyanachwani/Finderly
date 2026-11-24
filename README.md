@@ -4,22 +4,6 @@ Finderly is a Flutter app for finding good places near you: restaurants, cafes, 
 
 Places and map tiles come from OpenStreetMap, so the app needs no paid places or maps key. Accounts and cloud sync for saved places use Firebase.
 
-## Screenshots
-
-| Landing | Explore | Explore (dark) | Place details |
-| --- | --- | --- | --- |
-| ![Landing](docs/screenshots/1_landing.png) | ![Explore](docs/screenshots/2_explore.png) | ![Explore dark](docs/screenshots/3_explore_dark.png) | ![Details](docs/screenshots/5_place_details.png) |
-
-| Your spots | Profile | Location off | Filters |
-| --- | --- | --- | --- |
-| ![Saved](docs/screenshots/6_saved.png) | ![Profile](docs/screenshots/7_profile.png) | ![Location off](docs/screenshots/8_location_off.png) | ![Filters](docs/screenshots/9_filters.png) |
-
-| Choose an area | Surprise me |
-| --- | --- |
-| ![Location picker](docs/screenshots/10_location_picker.png) | ![Surprise me](docs/screenshots/11_surprise.png) |
-
-Screenshots are rendered with sample data by `flutter test screenshots --update-goldens`. The Map tab needs live map tiles, so it is not part of that set.
-
 ## Features
 
 - **Nearby radar:** Explore opens on a radar with you in the middle and every nearby place as a pin in its real direction and distance. It zooms to fit what it finds and works without map tiles.

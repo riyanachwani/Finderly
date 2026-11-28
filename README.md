@@ -113,12 +113,6 @@ flutter test
 
 70 tests cover distance maths, categories, the Place model, the Overpass query and parser, the places repository (with a mock server), area search, search and filters, saved places and cloud merging, the explore controller, sign-in validation, guest mode and app links.
 
-To refresh the screenshots:
-
-```bash
-flutter test screenshots --update-goldens
-```
-
 ## Tech stack
 
 - Flutter and Dart

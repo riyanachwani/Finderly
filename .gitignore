@@ -44,3 +44,5 @@ app.*.map.json
 
 # Firebase configuration file
 google-services.json
+# Screenshots rendered by screenshots/screenshots_test.dart
+docs/screenshots/

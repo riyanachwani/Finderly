@@ -1,37 +1,63 @@
-<h1 align="center">
-  <a href="#Finderly"></a>
-   Finderly📍
-</h1>
+# Finderly
 
-## `Project Title`
-Finderly
+A Flutter app for discovering nearby places such as restaurants, cafes and turfs based on the user's location.
 
-## `Description`
-Finderly is a location-based app designed to help users discover nearby restaurants, cafes, turfs, and more based on their current location. With real-time location tracking and a user-friendly interface, Finderly provides an effortless way to explore and find places of interest according to your preferences. The app leverages Firebase for user authentication and personalized experiences, making it easy to find exactly what you're looking for, wherever you are.
+> **Status: early development.** The repository currently contains the app skeleton (navigation, theming and Firebase build setup). The screens are placeholders and the location search features below are planned, not implemented yet.
 
-## `Features`
-- **Location-Based Search:** Find nearby restaurants, cafes, turfs, and more based on your current location.
-- **User Authentication:** Secure login and registration to manage user accounts and preferences.
-- **Interactive Maps:** View locations on a map and navigate easily to your desired destination.
-- **Customizable Filters:** Filter search results by type, distance, rating, and more.
-- **Manual Location Entry:** Enter a specific location to find nearby places of interest.
-- **Profile Management:** View and update user profile information and preferences.
+## Planned features
 
-## `Prerequisites`
-Ensure you have:
-- A smartphone or tablet device with GPS enabled
-- Internet connectivity for fetching location data and places
+- Location-based discovery of nearby restaurants, cafes, turfs and other places
+- User authentication with Firebase (sign up, login, forgot password)
+- Map view of results
+- Filters by type and distance, and manual location entry
+- User profile
 
-## `Tech Stack Used`
-- Flutter (+Dart)
-- Firebase
-- Google Places API for fetching nearby locations
-- Google Maps API for map integration
+## What is implemented
 
-## `Installation`
-1. **Clone the Repository:**
+- App entry point with named routes for Landing, Signup, Login, Forgot Password and Dashboard (each currently a placeholder screen)
+- Light and dark `ThemeData` using the AR One Sans font from Google Fonts, exposed through a `provider` `ThemeModel`
+- Android Gradle configured with the Google Services plugin for Firebase
+- Image and font assets for the upcoming UI (`assets/`)
+
+## Tech stack
+
+- Flutter, Dart SDK `>=3.3.0 <4.0.0`
+- `provider` ^6.1.2, `google_fonts` ^6.2.0, `shared_preferences` ^2.2.3
+- Firebase (Android Google Services plugin 4.3.15)
+
+## Project structure
+
+```
+lib/
+├── main.dart                 # App entry, ThemeModel, routes
+├── landing.dart              # Landing screen (placeholder)
+├── auth/                     # Login, signup, forgot password (placeholders)
+├── dashboard/dashboard.dart  # Dashboard (placeholder)
+├── utils/routes.dart         # Route names
+└── widgets/themes.dart       # Light and dark themes
+```
+
+## Getting started
+
+### Prerequisites
+
+- Flutter SDK (Dart 3.3 or newer)
+- A Firebase project with an Android app registered
+
+### Setup
+
+1. Clone the repository:
    ```bash
    git clone https://github.com/riyanachwani/Finderly.git
+   cd Finderly
    ```
-2. **Open the Project Folder:** Launch the project in your preferred IDE.
-3. **Run the Project:** Execute the project in your IDE to start the application.
+2. Add your Firebase config file at `android/app/google-services.json` (it is git-ignored). The Android build applies the Google Services plugin and will fail without it.
+3. Install dependencies and run:
+   ```bash
+   flutter pub get
+   flutter run
+   ```
+
+## Author
+
+**Riya Nachwani** - [github.com/riyanachwani](https://github.com/riyanachwani)
